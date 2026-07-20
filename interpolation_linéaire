@@ -1,0 +1,28 @@
+#include "mbed.h"
+
+int temps_tab[] = {0, 40, 90, 142, 180, 210, 230, 240, 251, 270, 290};
+int tempe[] = {25, 100, 150, 160, 175, 217, 245, 249, 245, 217, 150};
+#define T 1 // Temps écoulé entre chaque trame
+float b;
+char stx = 0x02, etx = 0x03;
+float pente;
+float tempe_inter;
+
+
+int main() {
+
+  for (int temps = 1; temps < 300; temps++) {
+    int i = 0;
+    while (temps >= temps_tab[i]) {
+      i++;
+    }
+    pente = float(tempe[i] - tempe[i - 1]) / (temps_tab[i] - temps_tab[i - 1]);
+    b = tempe[i] - pente * temps_tab[i];
+    tempe_inter = pente * temps + b;
+    // printf("pente : %f || tempe_inter : %f\n\r",pente,tempe_inter);
+    printf("%c %hu %hu %c\n\r", stx, (uint16_t)(temps), (uint16_t)(tempe_inter),
+           etx);
+
+    wait(1);
+  }
+}
