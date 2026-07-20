@@ -1,0 +1,26 @@
+#include "mbed.h"
+#define T 1 // Temps écoulé entre chaque trame
+Ticker ticker_tempo;
+volatile int flag_tempo;
+void tempo() { flag_tempo = 1; }
+int main() {
+  char buffer[200];
+
+  uint16_t temps = 0;
+  double temperature = 232.5;
+  char stx = 0x02, etx = 0x03;
+  int nb_char;
+  ticker_tempo.attach(&tempo, T);
+  while (1) {
+    if (flag_tempo == 1) {
+      flag_tempo = 0;
+      temps = temps + T;
+      // Simulation évolution temperature
+      temperature = 165.5 + temps % 100;
+      // Construction de la trame
+      nb_char = sprintf(buffer,"%c %hu %hu%c",stx,temps,(uint16_t)(temperature*10),etx);
+    
+      printf("%c %hu %hu %c\n\r",stx,temps,(uint16_t)(temperature*10),etx);
+    }
+  }
+}
